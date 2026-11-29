@@ -1,3 +1,4 @@
+import { useLang } from '../i18n.jsx';
 import { useEffect, useId, useRef } from 'react';
 import { LAND_MASK } from '../assets/land-mask.js';
 
@@ -141,7 +142,12 @@ function layout(w, h, top, bottom) {
   return { R, cx: w / 2, cy: avail > 0 ? top + avail / 2 : h * 0.36 };
 }
 
+const MARK_LABELS = { ru: ['КАЗАХСТАН', 'США'], kk: ['ҚАЗАҚСТАН', 'АҚШ'] };
+
 export default function Globe({ paused = false, className = '' }) {
+  const { t, lang } = useLang();
+  const labelsRef = useRef(MARK_LABELS.ru);
+  labelsRef.current = MARK_LABELS[lang] ?? MARK_LABELS.ru;
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const pausedRef = useRef(paused);
@@ -151,7 +157,7 @@ export default function Globe({ paused = false, className = '' }) {
   useEffect(() => {
     pausedRef.current = paused;
     kickRef.current();
-  }, [paused]);
+  }, [paused, lang]);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -169,7 +175,7 @@ export default function Globe({ paused = false, className = '' }) {
     let dots = null;
     const route = buildRoute();
     const graticule = buildGraticule();
-    const marks = [ROUTE.from, ROUTE.to].map((p) => ({ ...p, v: toVec(p.lat, p.lon) }));
+    const marks = [ROUTE.from, ROUTE.to].map((p, i) => ({ ...p, i, v: toVec(p.lat, p.lon) }));
 
     let W = 0;
     let H = 0;
@@ -356,14 +362,15 @@ export default function Globe({ paused = false, className = '' }) {
         ctx.strokeStyle = palette.text;
         ctx.lineWidth = 1;
         ctx.strokeRect(X - m * 1.15, Y - m * 1.15, m * 2.3, m * 2.3);
-        const tw = ctx.measureText(mark.label).width;
+        const label = labelsRef.current[mark.i];
+        const tw = ctx.measureText(label).width;
         const pad = m * 0.7;
         const lx = X + m * 1.6;
         ctx.fillStyle = palette.bg;
         ctx.fillRect(lx, Y - m * 1.15, tw + pad * 2, m * 2.3);
         ctx.strokeRect(lx, Y - m * 1.15, tw + pad * 2, m * 2.3);
         ctx.fillStyle = palette.text;
-        ctx.fillText(mark.label, lx + pad, Y + 0.5);
+        ctx.fillText(label, lx + pad, Y + 0.5);
       }
     }
 
@@ -565,14 +572,14 @@ export default function Globe({ paused = false, className = '' }) {
       className={`globe ${className}`}
       tabIndex={0}
       role="group"
-      aria-roledescription="интерактивный глобус"
-      aria-label="Глобус с маршрутом из Казахстана в США"
+      aria-roledescription={t('интерактивный глобус', 'интерактивті глобус')}
+      aria-label={t('Глобус с маршрутом из Казахстана в США', 'Қазақстаннан АҚШ-қа бағыты бар глобус')}
       aria-describedby={hintId}
     >
       <canvas ref={canvasRef} className="globe__canvas" aria-hidden="true" />
       <p id={hintId} className="globe__hint">
-        <span aria-hidden="true">← → ↑ ↓</span> повернуть · <span aria-hidden="true">Home</span>
-        <span className="visually-hidden">Клавиша Home</span> — исходный вид
+        <span aria-hidden="true">← → ↑ ↓</span> {t('повернуть', 'бұру')} · <span aria-hidden="true">Home</span>
+        <span className="visually-hidden">{t('Клавиша Home', 'Home пернесі')}</span> — {t('исходный вид', 'бастапқы көрініс')}
       </p>
     </div>
   );

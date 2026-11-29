@@ -4,6 +4,7 @@ import { groupStepsByPhase, getProgress, isStepComplete, checklistKey } from '@s
 import { useContent, useLocalState } from '../hooks/useResource.js';
 import { PageHeader, Notice, SourceList, Badge, LoadingState, ErrorState, ContentDate } from '../components/ui.jsx';
 import Icon from '../components/Icon.jsx';
+import { useLang } from '../i18n.jsx';
 
 const loaders = {
   steps: (r) => r.getSteps(),
@@ -11,6 +12,7 @@ const loaders = {
 };
 
 function StepItem({ step, number, open, onToggle, checked, onCheck, labels, sourceIndex }) {
+  const { t } = useLang();
   const done = isStepComplete(step, checked);
   const panelId = `panel-${step.id}`;
   return (
@@ -29,13 +31,13 @@ function StepItem({ step, number, open, onToggle, checked, onCheck, labels, sour
         {step.dependsOn.map((d) => (
           <Badge key={d} tone="neutral">{labels[d]}</Badge>
         ))}
-        {done ? <Badge tone="ok">Выполнено</Badge> : null}
+        {done ? <Badge tone="ok">{t('Выполнено', 'Орындалды')}</Badge> : null}
       </div>
       {open && (
         <div className="step__panel" id={panelId}>
           {step.details ? <p>{step.details}</p> : null}
           <fieldset className="checklist">
-            <legend>Чек-лист</legend>
+            <legend>{t('Чек-лист', 'Чек-парақ')}</legend>
             {step.checklist.map((item, i) => {
               const key = checklistKey(step.id, i);
               return (
@@ -58,6 +60,7 @@ function StepItem({ step, number, open, onToggle, checked, onCheck, labels, sour
 
 export default function StepsPage() {
   const { status, data, error, retry } = useContent(loaders);
+  const { t } = useLang();
   const [checked, setChecked] = useLocalState('swt.checklist.v1', {});
   const [openIds, setOpenIds] = useState(() => new Set());
   const [filter, setFilter] = useState('all');
@@ -92,32 +95,32 @@ export default function StepsPage() {
     <div className="container section">
       <PageHeader
         photo="almaty"
-        eyebrow="Как поехать"
-        title="Пошаговый путь участника"
-        lead="Раскройте шаг, чтобы увидеть детали и чек-лист. Отметки сохраняются только в этом браузере."
+        eyebrow={t('Как поехать', 'Қалай бару')}
+        title={t('Пошаговый путь участника', 'Қатысушының қадамдық жолы')}
+        lead={t('Раскройте шаг, чтобы увидеть детали и чек-лист. Отметки сохраняются только в этом браузере.', 'Толығырақ пен чек-парақты көру үшін қадамды ашыңыз. Белгілер тек осы браузерде сақталады.')}
       />
-      <Notice tone="warn" title="Это общий ориентир">{steps.meta.disclaimer}</Notice>
+      <Notice tone="warn" title={t('Это общий ориентир', 'Бұл жалпы бағдар')}>{steps.meta.disclaimer}</Notice>
 
       <div className="toolbar">
-        <div className="progress" aria-label={`Выполнено ${progress.done} из ${progress.total} пунктов`}>
+        <div className="progress" aria-label={t(`Выполнено ${progress.done} из ${progress.total} пунктов`, `${progress.total} тармақтың ${progress.done} орындалды`)}>
           <div className="progress__bar"><span style={{ width: `${progress.percent}%` }} /></div>
-          <span className="progress__text">{progress.done} / {progress.total} пунктов · {progress.percent}%</span>
+          <span className="progress__text">{progress.done} / {progress.total} {t('пунктов', 'тармақ')} · {progress.percent}%</span>
         </div>
         <div className="toolbar__controls">
           <label className="field field--inline">
-            <span>Показать</span>
+            <span>{t('Показать', 'Көрсету')}</span>
             <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-              <option value="all">Все шаги</option>
+              <option value="all">{t('Все шаги', 'Барлық қадамдар')}</option>
               {Object.entries(steps.dependencyLabels).map(([id, label]) => (
                 <option key={id} value={id}>{label}</option>
               ))}
             </select>
           </label>
           <button type="button" className="btn btn--ghost btn--small" onClick={() => setOpenIds(allOpen ? new Set() : new Set(steps.steps.map((s) => s.id)))}>
-            {allOpen ? 'Свернуть все' : 'Раскрыть все'}
+            {allOpen ? t('Свернуть все', 'Барлығын жабу') : t('Раскрыть все', 'Барлығын ашу')}
           </button>
           {progress.done > 0 ? (
-            <button type="button" className="btn btn--ghost btn--small" onClick={() => setChecked({})}>Сбросить отметки</button>
+            <button type="button" className="btn btn--ghost btn--small" onClick={() => setChecked({})}>{t('Сбросить отметки', 'Белгілерді тазарту')}</button>
           ) : null}
         </div>
       </div>
@@ -152,8 +155,8 @@ export default function StepsPage() {
       })}
 
       <div className="row-actions">
-        <Link to="/important" className="btn btn--secondary">Важные моменты</Link>
-        <Link to="/plans" className="btn btn--primary">Выбрать тариф сопровождения</Link>
+        <Link to="/important" className="btn btn--secondary">{t('Важные моменты', 'Маңызды сәттер')}</Link>
+        <Link to="/plans" className="btn btn--primary">{t('Выбрать тариф сопровождения', 'Сүйемелдеу тарифін таңдау')}</Link>
       </div>
       <ContentDate date={steps.meta.verifiedAt} />
     </div>

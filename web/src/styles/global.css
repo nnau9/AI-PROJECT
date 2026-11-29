@@ -138,7 +138,7 @@ strong, b { font-weight: 700; }
 @media (min-width: 1100px) {
   .site-header__inner { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-5); }
   .brand { grid-column: 1 / span 3; }
-  .header-status { display: inline-flex; grid-column: 4 / span 3; }
+  .header-status { display: inline-flex; grid-column: 4 / span 2; }
   .top-nav { display: block; grid-column: 7 / span 5; justify-self: end; }
   .header-cta { grid-column: 12; justify-self: end; margin-left: 0; }
 }
@@ -765,3 +765,31 @@ strong, b { font-weight: 700; }
   .reveal { opacity: 1 !important; }
   body { padding: 0; }
 }
+
+/* ============ Переключатель языка ============ */
+.lang-switch { display: inline-flex; border: 1px solid var(--border); flex: none; }
+.lang-switch__btn {
+  min-height: 36px; min-width: 44px; padding: 0 10px;
+  background: transparent; color: var(--text-muted); border: 0; cursor: pointer;
+  font: inherit; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.lang-switch__btn + .lang-switch__btn { border-left: 1px solid var(--border); }
+.lang-switch__btn:hover { color: var(--accent); }
+.lang-switch__btn.is-active { background: var(--text); color: var(--bg); }
+.lang-switch__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.header-lang + .header-cta { margin-left: 0; }
+@media (min-width: 1100px) {
+  .top-nav { grid-column: 6 / span 5; }
+  .header-lang { grid-column: 11; justify-self: end; }
+}
+
+/* ============ Контакты в подвале ============ */
+.footer-contacts { margin-bottom: var(--space-6); }
+.footer-contacts__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.footer-contact { display: flex; flex-direction: column; gap: 4px; }
+.footer-contact__title { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-label); }
+.footer-contact__value { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); color: var(--text); font-weight: 700; font-size: 1rem; text-decoration: none; }
+.footer-contact__value:hover { color: var(--accent); }
+.footer-contact__note { color: var(--text-muted); }
+@media (min-width: 720px) { .footer-body > .footer-contacts__list { grid-column: 4 / span 9; } }
+.cost-estimate { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-label); }

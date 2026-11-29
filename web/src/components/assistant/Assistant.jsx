@@ -4,6 +4,7 @@ import { ASSISTANT_GREETING, ASSISTANT_SUGGESTIONS } from '@shared/index.js';
 import { assistantRepository } from '../../services.js';
 import Icon from '../Icon.jsx';
 import Orca from './Orca.jsx';
+import { useLang } from '../../i18n.jsx';
 import '../../styles/assistant.css';
 
 // Чат-помощник: приглашение на главной, окно чата и кнопка вызова в шапке.
@@ -15,10 +16,28 @@ const STORAGE_MESSAGES = 'nnato.assistant.messages';
 const STORAGE_INVITE = 'nnato.assistant.inviteDismissed';
 
 const ERROR_ANSWER = {
-  text: 'Не получилось загрузить материалы сайта, поэтому ответить сейчас не могу. Попробуйте ещё раз чуть позже или оставьте вопрос в форме заявки.',
-  links: [{ to: '/apply', label: 'Оставить заявку' }],
-  topic: null,
+  ru: {
+    text: 'Не получилось загрузить материалы сайта, поэтому ответить сейчас не могу. Попробуйте ещё раз чуть позже или оставьте вопрос в форме заявки.',
+    links: [{ to: '/apply', label: 'Оставить заявку' }],
+    topic: null,
+  },
+  kk: {
+    text: 'Сайт материалдарын жүктеу мүмкін болмады, сондықтан қазір жауап бере алмаймын. Сәлден кейін қайталап көріңіз немесе сұрағыңызды өтінім формасында қалдырыңыз.',
+    links: [{ to: '/apply', label: 'Өтінім қалдыру' }],
+    topic: null,
+  },
 };
+
+// Казахская версия приветствия и быстрых вопросов. Вопросы на казахском уходят на сервер чата,
+// и модель отвечает на языке вопроса.
+const GREETING_KK =
+  'Сәлем! Мен — косатка, NNATO көмекшісімін. Сайт материалдары бойынша жауап беремін: Summer Work Travel бағдарламасы, қадамдар, агенттіктер, шығындар және тарифтер. Немен көмектесейін?';
+const SUGGESTIONS_KK = [
+  'Кім қатыса алады?',
+  'NNATO тарифтері қанша тұрады?',
+  'Бағдарламаға қандай шығындар кетеді?',
+  'Агенттікті қалай таңдауға болады?',
+];
 
 const AssistantContext = createContext(null);
 
@@ -62,6 +81,9 @@ export function AssistantProvider({ children }) {
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
   const { pathname } = useLocation();
+  const { lang } = useLang();
+  const langRef = useRef(lang);
+  langRef.current = lang;
 
   const openChat = useCallback((event) => {
     // Запоминаем, откуда открыли чат, чтобы вернуть туда фокус при закрытии.
@@ -97,7 +119,7 @@ export function AssistantProvider({ children }) {
     try {
       answer = await assistantRepository.ask(question, history);
     } catch {
-      answer = ERROR_ANSWER;
+      answer = ERROR_ANSWER[langRef.current] ?? ERROR_ANSWER.ru;
     }
     setMessages((list) => [
       ...list,
@@ -128,6 +150,7 @@ export function AssistantProvider({ children }) {
 
 /** Кнопка вызова чата в шапке. variant: nav — пункт верхнего меню, solo — значок рядом с «Заявка». */
 export function AssistantTrigger({ variant = 'solo' }) {
+  const { t } = useLang();
   const { open, openChat, closeChat } = useAssistant();
   return (
     <button
@@ -136,12 +159,12 @@ export function AssistantTrigger({ variant = 'solo' }) {
       data-assistant-trigger
       aria-haspopup="dialog"
       aria-expanded={open}
-      aria-label={open ? 'Помощник: закрыть чат' : 'Помощник: открыть чат'}
-      title="Чат с помощником"
+      aria-label={open ? t('Помощник: закрыть чат', 'Көмекші: чатты жабу') : t('Помощник: открыть чат', 'Көмекші: чатты ашу')}
+      title={t('Чат с помощником', 'Көмекшімен чат')}
       onClick={(event) => (open ? closeChat() : openChat(event))}
     >
       <Orca size={28} compact />
-      <span className="assistant-trigger__label" aria-hidden="true">Помощник</span>
+      <span className="assistant-trigger__label" aria-hidden="true">{t('Помощник', 'Көмекші')}</span>
     </button>
   );
 }
@@ -149,6 +172,7 @@ export function AssistantTrigger({ variant = 'solo' }) {
 /** Компактное приглашение: появляется на главной после прокрутки ниже первого экрана. */
 function Invite() {
   const { open, inviteDismissed, openChat, dismissInvite } = useAssistant();
+  const { t } = useLang();
   const { pathname } = useLocation();
   const [belowFold, setBelowFold] = useState(false);
   const eligible = pathname === '/' && !inviteDismissed && !open;
@@ -179,15 +203,15 @@ function Invite() {
   if (!eligible) return null;
 
   return (
-    <aside className={`assistant-invite ${belowFold ? 'is-visible' : ''}`} aria-label="Приглашение в чат с помощником">
+    <aside className={`assistant-invite ${belowFold ? 'is-visible' : ''}`} aria-label={t('Приглашение в чат с помощником', 'Көмекшімен чатқа шақыру')}>
       <button type="button" className="assistant-invite__open" onClick={openChat}>
         <Orca size={60} className="assistant-invite__orca" />
         <span className="assistant-invite__text">
-          <span className="assistant-invite__label">Помощник NNATO</span>
-          <span className="assistant-invite__title">Все еще остались вопросы?</span>
+          <span className="assistant-invite__label">{t('Помощник NNATO', 'NNATO көмекшісі')}</span>
+          <span className="assistant-invite__title">{t('Все еще остались вопросы?', 'Әлі де сұрақтар бар ма?')}</span>
         </span>
       </button>
-      <button type="button" className="assistant-invite__close" onClick={dismissInvite} aria-label="Скрыть приглашение">
+      <button type="button" className="assistant-invite__close" onClick={dismissInvite} aria-label={t('Скрыть приглашение', 'Шақыруды жасыру')}>
         <Icon name="close" size={18} />
       </button>
     </aside>
@@ -228,11 +252,12 @@ function MessageText({ text }) {
 }
 
 function Message({ message, onLinkClick }) {
+  const { t } = useLang();
   const isUser = message.role === 'user';
   return (
     <div className={`assistant-msg assistant-msg--${message.role}`}>
-      <span className="visually-hidden">{isUser ? 'Вы: ' : 'Помощник: '}</span>
-      {message.topic ? <p className="assistant-msg__topic">Тема: {message.topic}</p> : null}
+      <span className="visually-hidden">{isUser ? t('Вы: ', 'Сіз: ') : t('Помощник: ', 'Көмекші: ')}</span>
+      {message.topic ? <p className="assistant-msg__topic">{t('Тема', 'Тақырып')}: {message.topic}</p> : null}
       <MessageText text={message.text} />
       {message.links?.length ? (
         <ul className="assistant-msg__links">
@@ -250,10 +275,11 @@ function Message({ message, onLinkClick }) {
   );
 }
 
-const GREETING_MESSAGE = { role: 'assistant', text: ASSISTANT_GREETING };
-
 function ChatPanel() {
   const { messages, pending, draft, setDraft, closeChat, send } = useAssistant();
+  const { t, lang } = useLang();
+  const greeting = { role: 'assistant', text: lang === 'kk' ? GREETING_KK : ASSISTANT_GREETING };
+  const suggestions = lang === 'kk' ? SUGGESTIONS_KK : ASSISTANT_SUGGESTIONS;
   const panelRef = useRef(null);
   const logRef = useRef(null);
   const inputRef = useRef(null);
@@ -333,25 +359,25 @@ function ChatPanel() {
       onKeyDown={onKeyDown}
     >
       <header className="assistant__head">
-        <Orca size={44} title="Косатка — помощник NNATO" />
+        <Orca size={44} title={t('Косатка — помощник NNATO', 'Косатка — NNATO көмекшісі')} />
         <div className="assistant__heading">
-          <h2 id="assistant-title" className="assistant__title">Помощник NNATO</h2>
+          <h2 id="assistant-title" className="assistant__title">{t('Помощник NNATO', 'NNATO көмекшісі')}</h2>
           <p className="assistant__status">
             <span className="assistant__dot blink" aria-hidden="true" />
-            По материалам сайта
+            {t('По материалам сайта', 'Сайт материалдары бойынша')}
           </p>
         </div>
-        <button type="button" className="assistant__close" onClick={() => closeChat()} aria-label="Закрыть чат">
-          <span aria-hidden="true">Закрыть</span>
+        <button type="button" className="assistant__close" onClick={() => closeChat()} aria-label={t('Закрыть чат', 'Чатты жабу')}>
+          <span aria-hidden="true">{t('Закрыть', 'Жабу')}</span>
           <Icon name="close" size={16} />
         </button>
       </header>
 
-      <div ref={logRef} className="assistant__log" role="log" aria-live="polite" aria-label="Переписка с помощником" tabIndex={0}>
-        <Message message={GREETING_MESSAGE} />
+      <div ref={logRef} className="assistant__log" role="log" aria-live="polite" aria-label={t('Переписка с помощником', 'Көмекшімен хат алмасу')} tabIndex={0}>
+        <Message message={greeting} />
         {messages.length === 0 ? (
-          <ul className="assistant__suggestions" aria-label="Частые вопросы">
-            {ASSISTANT_SUGGESTIONS.map((question) => (
+          <ul className="assistant__suggestions" aria-label={t('Частые вопросы', 'Жиі қойылатын сұрақтар')}>
+            {suggestions.map((question) => (
               <li key={question}>
                 <button type="button" className="assistant__suggestion" onClick={() => ask(question)}>
                   {question}
@@ -365,14 +391,14 @@ function ChatPanel() {
         ))}
         {pending ? (
           <div className="assistant-msg assistant-msg--assistant assistant-msg--typing">
-            <span className="visually-hidden">Помощник печатает ответ…</span>
+            <span className="visually-hidden">{t('Помощник печатает ответ…', 'Көмекші жауап жазып жатыр…')}</span>
             <span className="assistant-typing" aria-hidden="true"><i /><i /><i /></span>
           </div>
         ) : null}
       </div>
 
       <form className="assistant__form" onSubmit={onSubmit}>
-        <label className="visually-hidden" htmlFor="assistant-input">Ваш вопрос помощнику</label>
+        <label className="visually-hidden" htmlFor="assistant-input">{t('Ваш вопрос помощнику', 'Көмекшіге сұрағыңыз')}</label>
         <input
           ref={inputRef}
           id="assistant-input"
@@ -380,17 +406,20 @@ function ChatPanel() {
           type="text"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Спросите о программе или тарифах"
+          placeholder={t('Спросите о программе или тарифах', 'Бағдарлама немесе тарифтер туралы сұраңыз')}
           autoComplete="off"
           enterKeyHint="send"
           maxLength={MAX_QUESTION_LENGTH}
         />
-        <button type="submit" className="assistant__send" disabled={!draft.trim() || pending} aria-label="Отправить сообщение">
+        <button type="submit" className="assistant__send" disabled={!draft.trim() || pending} aria-label={t('Отправить сообщение', 'Хабарлама жіберу')}>
           <Icon name="arrow" size={20} />
         </button>
       </form>
       <p className="assistant__note">
-        Общая информация по материалам сайта, не юридическая консультация. Не указывайте паспортные данные.
+        {t(
+          'Общая информация по материалам сайта, не юридическая консультация. Не указывайте паспортные данные.',
+          'Сайт материалдары бойынша жалпы ақпарат, заңгерлік кеңес емес. Паспорт деректерін көрсетпеңіз.',
+        )}
       </p>
     </section>
   );

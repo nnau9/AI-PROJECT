@@ -118,7 +118,21 @@
         { "text": "«Работаем напрямую с аккредитованными американскими спонсорами и работодателями» — спонсоры не названы", "sourceId": "americantrip-home" },
         { "text": "Возрастные требования на сайте указаны противоречиво (18–25, 20–30, 18–28 лет)", "sourceId": "americantrip-home" }
       ],
-      "publishedPrices": [],
+      "publishedPrices": [
+        {
+          "label": "Ориентир по рынку (агентство цену не публикует)",
+          "amount": 2500,
+          "currency": "USD",
+          "prefix": "≈",
+          "estimate": true,
+          "season": "2027",
+          "included": [],
+          "notIncluded": ["SEVIS", "визовый сбор", "авиабилеты"],
+          "sourceId": null,
+          "asOf": "2026-11-30",
+          "note": "Примерная стоимость по ценам других агентств Казахстана. Точную цену запросите у агентства письменно."
+        }
+      ],
       "verificationStatus": "claims_only",
       "sources": ["americantrip-home"],
       "lastVerifiedAt": "2026-11-11",
@@ -167,7 +181,21 @@
         { "text": "«Лидер в организации международных программ с 1989 года», «110 000+ клиентов»", "sourceId": "iec-about" },
         { "text": "Размер сети указан на сайте по-разному: «50+ офисов в 10 странах» и «13 стран»", "sourceId": "iec-about" }
       ],
-      "publishedPrices": [],
+      "publishedPrices": [
+        {
+          "label": "Ориентир по рынку (агентство цену не публикует)",
+          "amount": 2500,
+          "currency": "USD",
+          "prefix": "≈",
+          "estimate": true,
+          "season": "2027",
+          "included": [],
+          "notIncluded": ["SEVIS", "визовый сбор", "авиабилеты"],
+          "sourceId": null,
+          "asOf": "2026-11-30",
+          "note": "Примерная стоимость по ценам других агентств Казахстана. Точную цену запросите у агентства письменно."
+        }
+      ],
       "verificationStatus": "sponsor_listed",
       "sources": ["iec-astana", "iec-almaty", "iec-about", "bridgeusa-sponsors-swt"],
       "lastVerifiedAt": "2026-11-11",

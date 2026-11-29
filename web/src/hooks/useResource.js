@@ -1,20 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
 import { contentRepository } from '../services.js';
+import { useLang } from '../i18n.jsx';
 
 /**
  * Загружает несколько коллекций контента сразу.
  * @param {Record<string, (repo: typeof contentRepository) => Promise<any>>} loaders
  */
 export function useContent(loaders) {
+  const { lang } = useLang();
   const [state, setState] = useState({ status: 'loading', data: null, error: null });
   const [attempt, setAttempt] = useState(0);
 
   // loaders объявляются на уровне модуля страниц, поэтому зависимость стабильна.
   useEffect(() => {
     let cancelled = false;
-    setState((s) => ({ ...s, status: 'loading', error: null }));
+    // При смене языка оставляем на экране прежние данные, пока грузится перевод.
+    setState((s) => (s.status === 'success' ? s : { ...s, status: 'loading', error: null }));
     const entries = Object.entries(loaders);
-    Promise.all(entries.map(([, load]) => load(contentRepository)))
+    const repo = contentRepository.forLang(lang);
+    Promise.all(entries.map(([, load]) => load(repo)))
       .then((values) => {
         if (cancelled) return;
         setState({
@@ -29,7 +33,7 @@ export function useContent(loaders) {
     return () => {
       cancelled = true;
     };
-  }, [loaders, attempt]);
+  }, [loaders, attempt, lang]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   return { ...state, retry };

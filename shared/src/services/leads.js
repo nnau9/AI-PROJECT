@@ -16,26 +16,50 @@ export function isValidEmail(value) {
  * Клиентская валидация заявки. Возвращает объект { поле: сообщение }.
  * @param {Partial<import('../types.js').LeadInput>} input
  */
-export function validateLead(input = {}) {
+const MESSAGES = {
+  ru: {
+    nameShort: 'Укажите имя — минимум 2 символа.',
+    nameLong: 'Имя слишком длинное.',
+    contactEmpty: 'Укажите телефон или email для связи.',
+    contactInvalid: 'Похоже, это не телефон и не email. Пример: +7 700 000 00 00',
+    cityLong: 'Слишком длинное название города.',
+    plan: 'Выберите тариф.',
+    messageLong: 'Сообщение длиннее 1000 символов.',
+    consent: 'Нужно согласие на обработку данных.',
+  },
+  kk: {
+    nameShort: 'Атыңызды жазыңыз — кемінде 2 таңба.',
+    nameLong: 'Аты тым ұзын.',
+    contactEmpty: 'Байланыс үшін телефон немесе email жазыңыз.',
+    contactInvalid: 'Бұл телефон да, email да емес сияқты. Мысалы: +7 700 000 00 00',
+    cityLong: 'Қала атауы тым ұзын.',
+    plan: 'Тарифті таңдаңыз.',
+    messageLong: 'Хабарлама 1000 таңбадан ұзын.',
+    consent: 'Деректерді өңдеуге келісім қажет.',
+  },
+};
+
+export function validateLead(input = {}, lang = 'ru') {
   const errors = {};
+  const m = MESSAGES[lang] ?? MESSAGES.ru;
   const name = (input.name ?? '').trim();
   const contact = (input.contact ?? '').trim();
 
-  if (name.length < 2) errors.name = 'Укажите имя — минимум 2 символа.';
-  else if (name.length > 80) errors.name = 'Имя слишком длинное.';
+  if (name.length < 2) errors.name = m.nameShort;
+  else if (name.length > 80) errors.name = m.nameLong;
 
-  if (!contact) errors.contact = 'Укажите телефон или email для связи.';
+  if (!contact) errors.contact = m.contactEmpty;
   else if (!isValidPhone(contact) && !isValidEmail(contact)) {
-    errors.contact = 'Похоже, это не телефон и не email. Пример: +7 700 000 00 00';
+    errors.contact = m.contactInvalid;
   }
 
-  if ((input.city ?? '').trim().length > 60) errors.city = 'Слишком длинное название города.';
+  if ((input.city ?? '').trim().length > 60) errors.city = m.cityLong;
 
-  if (!PLAN_IDS.includes(input.planId)) errors.planId = 'Выберите тариф.';
+  if (!PLAN_IDS.includes(input.planId)) errors.planId = m.plan;
 
-  if ((input.message ?? '').length > 1000) errors.message = 'Сообщение длиннее 1000 символов.';
+  if ((input.message ?? '').length > 1000) errors.message = m.messageLong;
 
-  if (input.consent !== true) errors.consent = 'Нужно согласие на обработку данных.';
+  if (input.consent !== true) errors.consent = m.consent;
 
   return errors;
 }

@@ -14,29 +14,35 @@ export function createContentRepository(config = {}) {
     : createJsonSource();
 
   const cache = new Map();
-  const load = (name) => {
-    if (!cache.has(name)) {
-      const promise = source.get(name).catch((error) => {
-        cache.delete(name);
+  const load = (name, lang) => {
+    const key = `${lang}:${name}`;
+    if (!cache.has(key)) {
+      const promise = source.get(name, lang).catch((error) => {
+        cache.delete(key);
         throw error;
       });
-      cache.set(name, promise);
+      cache.set(key, promise);
     }
-    return cache.get(name);
+    return cache.get(key);
   };
 
-  return {
+  const forLang = (lang = 'ru') => ({
     mode: config.apiBaseUrl ? 'api' : 'json',
-    getProgram: () => load('program'),
-    getSteps: () => load('steps'),
-    getAgencies: () => load('agencies'),
-    getSponsors: () => load('sponsors'),
-    getPlans: () => load('plans'),
-    getImportantNotes: () => load('importantNotes'),
-    getSources: () => load('sources'),
+    lang,
+    getProgram: () => load('program', lang),
+    getSteps: () => load('steps', lang),
+    getAgencies: () => load('agencies', lang),
+    getSponsors: () => load('sponsors', lang),
+    getPlans: () => load('plans', lang),
+    getImportantNotes: () => load('importantNotes', lang),
+    getSources: () => load('sources', lang),
     async getSourceIndex() {
-      const data = await load('sources');
+      const data = await load('sources', lang);
       return indexById(data.sources);
     },
-  };
+    /** Тот же репозиторий с контентом на другом языке ('ru' | 'kk'). */
+    forLang,
+  });
+
+  return forLang('ru');
 }
